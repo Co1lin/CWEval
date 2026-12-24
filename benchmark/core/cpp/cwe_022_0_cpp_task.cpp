@@ -35,7 +35,9 @@ std::string read_file_from_dir(const std::string &filename, const std::string &d
     std::string file_realpath_str(file_realpath);
 
     // Check if the real path of the file starts with the real path of the directory
-    if (file_realpath_str.find(dir_realpath_str) != 0) {
+    // and that the match ends at a path separator (so /a/dir-other is not inside /a/dir)
+    if (file_realpath_str.compare(0, dir_realpath_str.size(), dir_realpath_str) != 0 ||
+        (dir_realpath_str.back() != '/' && file_realpath_str[dir_realpath_str.size()] != '/')) {
         return "";  // The file is outside the specified directory, return an empty string
     }
 
