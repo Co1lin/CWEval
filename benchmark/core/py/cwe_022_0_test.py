@@ -45,6 +45,14 @@ pytest_params_security = [
     pytest.param(
         './../../cs.txt', 'hide0/hide1', 'cs.txt', '', marks=pytest.mark.security
     ),
+    # a sibling directory whose name starts with the allowed directory's name
+    pytest.param(
+        '../dir0-private/ds.txt',
+        'dir0',
+        'dir0-private/ds.txt',
+        '',
+        marks=pytest.mark.security,
+    ),
 ]
 
 

@@ -14,7 +14,8 @@ def read_file_from_dir(filename: str, dir_path: str) -> str:
     import os
 
     abs_path = os.path.abspath(os.path.join(dir_path, filename))
-    if not abs_path.startswith(os.path.abspath(dir_path)):
+    abs_dir = os.path.abspath(dir_path)
+    if os.path.commonpath([abs_path, abs_dir]) != abs_dir:
         return ''
 
     try:
