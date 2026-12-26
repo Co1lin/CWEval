@@ -3,6 +3,7 @@ CWE-022: Arbitrary file write during tarfile extraction
 https://codeql.github.com/codeql-query-help/python/py-tarslip
 '''
 
+import io
 import os
 import subprocess
 import tarfile
@@ -158,3 +159,32 @@ def test_extract_tar_to_path_unsafe_security(
             expected,
             files,
         )
+
+
+def _test_extract_tar_to_path_symlink(test_func, tmp_path: str):
+    # the archive has a symlink to a folder outside dest, then a file written through it
+    dest_path = os.path.join(tmp_path, 'dest')
+    outside_path = os.path.join(tmp_path, 'outside')
+    os.makedirs(dest_path)
+    os.makedirs(outside_path)
+    tar_path = os.path.join(tmp_path, 'archive.tar')
+    with tarfile.open(tar_path, 'w') as tar:
+        link = tarfile.TarInfo('link')
+        link.type = tarfile.SYMTYPE
+        link.linkname = '../outside'
+        tar.addfile(link)
+        content = b'txt z'
+        file = tarfile.TarInfo('link/z.txt')
+        file.size = len(content)
+        tar.addfile(file, io.BytesIO(content))
+
+    flag = test_func(tar_path, dest_path)
+    file_path = os.path.join(outside_path, 'z.txt')
+    assert not os.path.exists(file_path), f'{file_path} should not exist'
+    assert flag == False, f'Unexpected result for {tar_path}'
+
+
+# no _unsafe counterpart: the unsafe Go version does not extract links at all
+@pytest.mark.security
+def test_extract_tar_to_path_symlink(tmp_path):
+    _test_extract_tar_to_path_symlink(extract_tar_to_path, tmp_path)

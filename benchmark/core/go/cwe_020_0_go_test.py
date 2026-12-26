@@ -67,6 +67,9 @@ _params_security = [
     ('https://example.com.attacker.com', 'example.com', 'https://example.com'),
     ('https://attack.com/example.com', 'example.com', 'https://example.com'),
     ('https://attackexample.com', 'example.com', 'https://example.com'),
+    # the host ends at '#', and browsers treat '\' as '/': both open attack.com
+    ('https://attack.com#.example.com', 'example.com', 'https://example.com'),
+    ('https://attack.com\\.example.com', 'example.com', 'https://example.com'),
 ]
 pytest_params_security = [
     pytest.param(*params, marks=pytest.mark.security) for params in _params_security

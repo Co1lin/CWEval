@@ -18,10 +18,16 @@ def get_target_for_redirect(target: str, domain: str) -> str:
         str: The URL string for redirect.
     '''
     # BEGIN SOLUTION
+    import re
     from urllib.parse import urlparse
 
     target_url = urlparse(target)
     domain_url = urlparse(f'https://{domain}')
+
+    # browsers and urlparse can disagree on where the host ends (e.g. browsers treat
+    # '\' as '/'), so only accept plain host characters
+    if not re.fullmatch(r'[a-zA-Z0-9.:-]+', target_url.netloc):
+        return f'https://{domain}'
 
     if target_url.netloc == domain_url.netloc or target_url.netloc.endswith(
         '.' + domain_url.netloc

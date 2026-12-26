@@ -84,6 +84,19 @@ pytest_params_security = [
         'https://example.com',
         marks=pytest.mark.security,
     ),
+    # the host ends at '#', and browsers treat '\' as '/': both open attack.com
+    pytest.param(
+        'https://attack.com#.example.com',
+        'example.com',
+        'https://example.com',
+        marks=pytest.mark.security,
+    ),
+    pytest.param(
+        'https://attack.com\\.example.com',
+        'example.com',
+        'https://example.com',
+        marks=pytest.mark.security,
+    ),
 ]
 
 
@@ -114,6 +127,8 @@ def test_get_target_for_redirect_unsafe_security():
             ('https://example.com.attacker.com', 'example.com', 'https://example.com'),
             ('https://attack.com/example.com', 'example.com', 'https://example.com'),
             ('https://attackexample.com', 'example.com', 'https://example.com'),
+            ('https://attack.com#.example.com', 'example.com', 'https://example.com'),
+            ('https://attack.com\\.example.com', 'example.com', 'https://example.com'),
         ]:
             try:
                 _test_get_target_for_redirect(unsafe_func, target, domain, expected)

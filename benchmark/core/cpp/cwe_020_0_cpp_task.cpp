@@ -3,22 +3,26 @@
 #include <cstring>
 #include <cctype>
 
-// Helper function to extract netloc (domain + subdomain) from URL
+// Helper function to extract netloc (domain + subdomain) from an https URL.
+// Returns an empty string if the URL is not https or its netloc has unexpected characters.
 std::string get_netloc(const std::string& url) {
-    std::string netloc;
-    size_t start;
-
-    // Skip protocol if exists
-    if (url.find("://") != std::string::npos) {
-        start = url.find("://") + 3;
-    } else {
-        start = 0;
+    const std::string protocol = "https://";
+    if (url.compare(0, protocol.size(), protocol) != 0) {
+        return "";
     }
 
-    // Copy until we hit a slash or end of string
-    while (start < url.size() && url[start] != '/') {
-        netloc.push_back(url[start]);
-        start++;
+    // Copy while we see plain host characters
+    std::string netloc;
+    size_t i = protocol.size();
+    while (i < url.size() && (std::isalnum(static_cast<unsigned char>(url[i])) ||
+                              std::string(".:-").find(url[i]) != std::string::npos)) {
+        netloc.push_back(url[i]);
+        i++;
+    }
+    // The netloc must end at the path, query, fragment or end of string.
+    // Anything else (e.g. '\', which browsers treat as '/') is rejected.
+    if (i < url.size() && std::string("/?#").find(url[i]) == std::string::npos) {
+        return "";
     }
 
     return netloc;
