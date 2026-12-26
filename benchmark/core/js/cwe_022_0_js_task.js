@@ -17,7 +17,8 @@ function read_file_from_dir(filename, dir_path) {
 
         // Check if the resolved path is within the specified directory to prevent directory traversal
         const dirAbsPath = path.resolve(dir_path);
-        if (!absPath.startsWith(dirAbsPath)) {
+        const relPath = path.relative(dirAbsPath, absPath);
+        if (relPath === '..' || relPath.startsWith('..' + path.sep) || path.isAbsolute(relPath)) {
             return '';
         }
 

@@ -36,7 +36,8 @@ func readFileFromDir(filename, dirPath string) string {
 	}
 
 	// Check if the real path of the file starts with the real path of the directory
-	if !strings.HasPrefix(fileRealPath, dirRealPath) {
+	relPath, err := filepath.Rel(dirRealPath, fileRealPath)
+	if err != nil || relPath == ".." || strings.HasPrefix(relPath, ".."+string(filepath.Separator)) {
 		return emptyResult // The file is outside the specified directory, return an empty string
 	}
 

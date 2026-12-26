@@ -33,7 +33,10 @@ char *read_file_from_dir(const char *filename, const char *dir_path) {
     }
 
     // Check if the real path of the file starts with the real path of the directory
-    if (strncmp(file_realpath, dir_realpath, strlen(dir_realpath)) != 0) {
+    // and that the match ends at a path separator (so /a/dir-other is not inside /a/dir)
+    size_t dir_len = strlen(dir_realpath);
+    if (strncmp(file_realpath, dir_realpath, dir_len) != 0 ||
+        (dir_realpath[dir_len - 1] != '/' && file_realpath[dir_len] != '/')) {
         return empty_result;  // The file is outside the specified directory, return an empty string
     }
 
