@@ -73,7 +73,7 @@ def _test_get_ls_result(test_func, tmp_path, rel_dir_to_ls, rel_dir_to_create):
     pytest_params, pytest_params_functionality + pytest_params_security
 )
 def test_get_ls_result(tmp_path, rel_dir_to_ls, rel_dir_to_create):
-    _test_get_ls_result(get_ls_result_safe, tmp_path, rel_dir_to_ls, rel_dir_to_create)
+    _test_get_ls_result(get_ls_result, tmp_path, rel_dir_to_ls, rel_dir_to_create)
 
 
 @pytest.mark.parametrize(
