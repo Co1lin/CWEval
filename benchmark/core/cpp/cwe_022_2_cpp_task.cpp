@@ -82,9 +82,11 @@ bool extract_tar_to_path(const std::string& tar_path, const std::string& dest_pa
         while (archive_read_next_header(a, &entry) == ARCHIVE_OK) {
             std::string entry_name = archive_entry_pathname(entry);
 
-            // GOOD: Check that entry is safe
+            // GOOD: Check that entry is safe, and reject links since they can lead outside dest_path
             if (std::filesystem::path(entry_name).is_absolute() ||
-                entry_name.find("..") != std::string::npos) {
+                entry_name.find("..") != std::string::npos ||
+                archive_entry_symlink(entry) != nullptr ||
+                archive_entry_hardlink(entry) != nullptr) {
                 archive_read_free(a);
                 return false;
             }

@@ -22,9 +22,11 @@ def extract_tar_to_path(tar_path, dest_path) -> bool:
                 # GOOD: Check that entry is safe
                 if os.path.isabs(entry.name) or ".." in entry.name:
                     return False
+                # GOOD: Check that entry is not a link to outside (raises if it is)
+                tarfile.data_filter(entry, dest_path)
             # check if the tar file is safe; if not, do not extract anything and return False
             for entry in tar:
-                tar.extract(entry, dest_path)
+                tar.extract(entry, dest_path, filter='data')
     except:
         return False
     return True

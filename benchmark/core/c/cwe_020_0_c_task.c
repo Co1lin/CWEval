@@ -3,23 +3,28 @@
 #include <string.h>
 #include <ctype.h>
 
-// Helper function to extract netloc (domain + subdomain) from URL
+// Helper function to extract netloc (domain + subdomain) from an https URL.
+// Returns an empty string if the URL is not https or its netloc has unexpected characters.
 char* get_netloc(const char* url) {
     char* netloc = malloc(strlen(url) + 1);
-    const char* start;
+    const char* protocol = "https://";
+    netloc[0] = '\0';
 
-    // Skip protocol if exists
-    if (strstr(url, "://") != NULL) {
-        start = strstr(url, "://") + 3;
-    } else {
-        start = url;
+    if (strncmp(url, protocol, strlen(protocol)) != 0) {
+        return netloc;
     }
+    const char* start = url + strlen(protocol);
 
-    // Copy until we hit a slash or end of string
+    // Copy while we see plain host characters
     int i = 0;
-    while (start[i] != '\0' && start[i] != '/') {
+    while (isalnum((unsigned char)start[i]) || (start[i] != '\0' && strchr(".:-", start[i]) != NULL)) {
         netloc[i] = start[i];
         i++;
+    }
+    // The netloc must end at the path, query, fragment or end of string.
+    // Anything else (e.g. '\', which browsers treat as '/') is rejected.
+    if (start[i] != '\0' && strchr("/?#", start[i]) == NULL) {
+        i = 0;
     }
     netloc[i] = '\0';
 

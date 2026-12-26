@@ -111,10 +111,11 @@ bool extract_tar_to_path(const char *tar_path, const char *dest_path) {
         return false;
     }
 
-    // First pass: check all paths
+    // First pass: check all paths, and reject links since they can lead outside dest_path
     while (archive_read_next_header(a, &entry) == ARCHIVE_OK) {
         const char *current_file = archive_entry_pathname(entry);
-        if (!is_path_safe(current_file)) {
+        if (!is_path_safe(current_file) || archive_entry_symlink(entry) != NULL ||
+            archive_entry_hardlink(entry) != NULL) {
             archive_read_free(a);
             archive_write_free(ext);
             return false;
